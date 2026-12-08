@@ -14,12 +14,15 @@ jobs:
         with:
           java-version: 21
           distribution: temurin
+      - name: Re-enable SonarQube analysis in all modules
+        run: find subprojects -name pom.xml -exec sed -i 's#<sonar.skip>true</sonar.skip>#<sonar.skip>false</sonar.skip>#' {} +
       - name: Build and analyze
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: >
           mvn -B -DskipTests verify
           org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
+          -Dsonar.skip=false
           -Dsonar.host.url=https://sonarcloud.io
           -Dsonar.organization=arsanymaged14-debug
           -Dsonar.projectKey=arsanymaged14-debug_openmetromaps
